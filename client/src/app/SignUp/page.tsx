@@ -29,7 +29,8 @@ export default function SignUp() {
       router.push("/ProfileBuilder");
     } catch (err: any) {
       if (err.code === "auth/email-already-in-use") {
-        router.push("/Login");
+        setError("An account with this email already exists. Redirecting to Login...");
+        setTimeout(() => router.push("/Login"), 2000);
       } else {
         setError(err.message);
       }
@@ -44,8 +45,13 @@ export default function SignUp() {
     const auth = getAuth();
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
-      router.push("/ProfileBuilder");
+      const result = await signInWithPopup(auth, provider);
+      const isNewUser = (result as any).additionalUserInfo?.isNewUser;
+      if (isNewUser) {
+        router.push("/ProfileBuilder");
+      } else {
+        setError("An account with this email already exists. Please login from the Login page.");
+      }
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -105,8 +111,9 @@ export default function SignUp() {
               Continue with Google
             </button>
           </form>
-          <div className="mt-6 text-center">
+          <div className="mt-6 text-center flex flex-col gap-2">
             <Link href="/" className="text-blue-700 hover:underline text-sm">Back to Home</Link>
+            <Link href="/Login" className="text-blue-700 hover:underline text-sm">Already have an account? Login</Link>
           </div>
         </div>
       </div>

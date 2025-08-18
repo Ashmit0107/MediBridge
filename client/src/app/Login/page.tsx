@@ -28,7 +28,9 @@ export default function Login() {
       router.push("/Home");
     } catch (err: any) {
       if (err.code === "auth/user-not-found") {
-        router.push("/SignUp");
+        setError("No account found with this email. Please sign up from the Sign Up page.");
+      } else if (err.code === "auth/wrong-password") {
+        setError("Incorrect password. Please try again.");
       } else {
         setError(err.message);
       }
@@ -104,8 +106,9 @@ export default function Login() {
               Continue with Google
             </button>
           </form>
-          <div className="mt-6 text-center">
+          <div className="mt-6 text-center flex flex-col gap-2">
             <Link href="/" className="text-blue-700 hover:underline text-sm">Back to Home</Link>
+            <Link href="/SignUp" className="text-blue-700 hover:underline text-sm">Don't have an account? Sign Up</Link>
           </div>
         </div>
       </div>

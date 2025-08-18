@@ -2,9 +2,12 @@
 "use client"
 
 import React from "react";
-import Link from "next/link"
+import Link from "next/link";
 import NavBar from "../NavBar/page";
+import { useAuth } from "../../context/AuthContext";
+import { useRouter } from "next/navigation";
 
+export default function LandingPage() {
 const features = [
     {
         title: "Health Resource Hub",
@@ -71,7 +74,8 @@ const steps = [
     },
 ]
 
-export default function Landing() {
+    const { user } = useAuth();
+    const router = useRouter();
     React.useEffect(() => {
         if (typeof window !== 'undefined') {
             document.documentElement.style.scrollBehavior = 'smooth';
@@ -82,12 +86,18 @@ export default function Landing() {
             }
         };
     }, []);
+    const handleGetStarted = (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
+      if (user) {
+        e.preventDefault();
+        router.push("/Home");
+      }
+    };
     return (
         <div className="relative min-h-screen flex flex-col">
             {/* Full-page background gradient, always covers viewport */}
             <div className="fixed inset-0 -z-10 bg-gradient-to-br from-white via-blue-50 to-blue-100" aria-hidden="true" />
             {/* Navbar */}
-                <NavBar />
+            <NavBar user={user} />
 
             {/* Hero Section */}
             <section className="relative flex flex-col items-center justify-center text-center py-32 px-6 bg-gradient-to-br from-blue-900 via-blue-700 to-blue-500 text-white overflow-hidden">
@@ -98,10 +108,16 @@ export default function Landing() {
                 <p className="mt-8 text-lg md:text-2xl max-w-2xl text-blue-100 font-medium">
                     Bridging communities, healthcare providers, and NGOs to advance <span className="font-bold text-white">Good Health & Well-Being (SDG-3)</span>.
                 </p>
-                <div className="mt-10 flex gap-4">
-                    <a href="#get-started" className="px-8 py-3 rounded-lg bg-white text-blue-800 font-bold shadow hover:bg-blue-100 transition">Get Started</a>
-                    <a href="#features" className="px-8 py-3 rounded-lg border border-white font-bold hover:bg-blue-800 hover:text-white transition">Learn More</a>
-                </div>
+                                <div className="mt-10 flex gap-4">
+                                        <a
+                                            href={user ? "/Home" : "#get-started"}
+                                            onClick={handleGetStarted}
+                                            className="px-8 py-3 rounded-lg bg-white text-blue-800 font-bold shadow hover:bg-blue-100 transition"
+                                        >
+                                            Get Started
+                                        </a>
+                                        <a href="#features" className="px-8 py-3 rounded-lg border border-white font-bold hover:bg-blue-800 hover:text-white transition">Learn More</a>
+                                </div>
                 <div className="mt-16 flex flex-wrap justify-center gap-6">
                     <div className="bg-white/10 rounded-xl px-6 py-4 text-blue-100 text-sm font-medium shadow backdrop-blur">Empowering Communities</div>
                     <div className="bg-white/10 rounded-xl px-6 py-4 text-blue-100 text-sm font-medium shadow backdrop-blur">Connecting Providers</div>
@@ -199,5 +215,5 @@ export default function Landing() {
                 </div>
             </footer>
         </div>
-    )
+    );
 }
