@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { FaPaperPlane, FaSpinner, FaTimes, FaStethoscope } from 'react-icons/fa';
-// The import remains the same and still works perfectly.
+
 import { getMedGptResponse, ChatMessage } from '@/chatmate/geminiService';
 
 interface ChatbotModalProps {
