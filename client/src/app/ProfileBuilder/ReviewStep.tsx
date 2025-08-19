@@ -11,7 +11,7 @@ function ProfileCard({ profile }: any) {
         <div><span className="font-semibold text-black">DOB:</span> <span className="text-gray-600 font-bold">{profile?.dob}</span></div>
         <div><span className="font-semibold text-black">Gender:</span> <span className="text-gray-600 font-bold">{profile?.gender}</span></div>
   {/* Removed Profile Image display */}
-        <div className="col-span-2"><span className="font-semibold text-black">Address:</span> <span className="text-gray-900 font-bold">{profile?.address?.street}, {profile?.address?.city}, {profile?.address?.state}, {profile?.address?.zip}</span></div>
+        <div className="col-span-2"><span className="font-semibold text-black">Address:</span> <span className="text-gray-600 font-bold">{profile?.address?.street}, {profile?.address?.city}, {profile?.address?.state}, {profile?.address?.zip}</span></div>
       </div>
     </div>
   );
