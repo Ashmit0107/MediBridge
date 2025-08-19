@@ -1,0 +1,127 @@
+# for firestore this following will be my database structure
+
+users (collection)
+  └── uid (document)
+        ├── role: "patient" | "doctor" | "ngo"
+        ├── profile: { ... }         // Common profile info
+        ├── health_history: { ... }  // Patient only
+        ├── doctor_details: { ... }  // Doctor only
+        ├── ngo_details: { ... }     // NGO only
+        ├── activity_log: [ ... ]    // Common activity tracking
+        └── createdAt, updatedAt
+
+
+## common profile for all roles 
+
+profile: {
+  name: "John Doe",
+  email: "john@example.com",
+  phone: "+91-9876543210",
+  address: {
+    street: "123 MG Road",
+    city: "Kolkata",
+    state: "West Bengal",
+    country: "India",
+    pincode: "700001"
+  },
+  dob: "1990-05-21",
+  gender: "male" | "female" | "other",
+  profileImage: "https://firebasestorage.../profile.jpg"
+}
+
+## Patient specific 
+
+health_history: {
+  chronic_conditions: ["diabetes", "hypertension"],
+  allergies: ["penicillin"],
+  medications: ["metformin", "atenolol"],
+  past_surgeries: ["appendectomy"],
+  family_history: ["heart disease"],
+  lifestyle: {
+    smoker: false,
+    alcohol: "occasional",
+    exercise: "3 times/week",
+    diet: "vegetarian"
+  },
+  emergency_contact: {
+    name: "Jane Doe",
+    phone: "+91-9123456789",
+    relation: "Spouse"
+  }
+}
+
+## Doctor specific
+
+doctor_details: {
+  specialization: ["Cardiology", "Internal Medicine"],
+  registration_number: "WBMC12345",
+  qualifications: ["MBBS", "MD"],
+  years_of_experience: 12,
+  current_hospital: "Apollo Hospitals",
+  clinic_address: {
+    street: "45 Park Street",
+    city: "Kolkata",
+    state: "West Bengal",
+    pincode: "700016"
+  },
+  consultation_fee: 800,
+  availability: {
+    monday: ["10:00-13:00", "17:00-20:00"],
+    wednesday: ["11:00-15:00"],
+    friday: ["09:00-12:00"]
+  },
+  ratings: {
+    avg_rating: 4.6,
+    total_reviews: 87
+  }
+}
+
+## Ngo specific
+
+ngo_details: {
+  organization_name: "HealthFirst Foundation",
+  registration_id: "NGO-2025-KOL-123",
+  mission: "Providing free healthcare in rural India",
+  focus_areas: ["TB Awareness", "Child Nutrition", "Vaccination Drives"],
+  contact_person: {
+    name: "Ravi Sharma",
+    designation: "Coordinator",
+    phone: "+91-9988776655",
+    email: "ravi@healthfirst.org"
+  },
+  office_address: {
+    street: "10 NGO Lane",
+    city: "Kolkata",
+    state: "West Bengal",
+    pincode: "700020"
+  },
+  active_projects: [
+    {
+      project_id: "proj1",
+      title: "Free Eye Checkups",
+      start_date: "2025-01-01",
+      end_date: "2025-12-31",
+      beneficiaries: 1200
+    }
+  ],
+  volunteers: [
+    { name: "Aditi Sen", role: "Medical Volunteer" },
+    { name: "Rahul Mehta", role: "Field Worker" }
+  ]
+}
+
+## Activity Log
+
+activity_log: [
+  {
+    action: "profile_update",
+    timestamp: "2025-08-19T12:34:56Z"
+  },
+  {
+    action: "booked_appointment",
+    doctor_id: "uid_doctor_123",
+    timestamp: "2025-08-20T09:00:00Z"
+  }
+]
+
+According to this make sure to build the profile Builder Page so that we are asked to input those for specific users 

@@ -26,6 +26,7 @@ export default function SignUp() {
     const auth = getAuth();
     try {
       await createUserWithEmailAndPassword(auth, email, password);
+      // Always redirect to ProfileBuilder for new signups
       router.push("/ProfileBuilder");
     } catch (err: any) {
       if (err.code === "auth/email-already-in-use") {
@@ -45,13 +46,9 @@ export default function SignUp() {
     const auth = getAuth();
     const provider = new GoogleAuthProvider();
     try {
-      const result = await signInWithPopup(auth, provider);
-      const isNewUser = (result as any).additionalUserInfo?.isNewUser;
-      if (isNewUser) {
-        router.push("/ProfileBuilder");
-      } else {
-        setError("An account with this email already exists. Please login from the Login page.");
-      }
+      await signInWithPopup(auth, provider);
+      // Always redirect to ProfileBuilder after any successful Google sign-up
+      router.push("/ProfileBuilder");
     } catch (err: any) {
       setError(err.message);
     } finally {
