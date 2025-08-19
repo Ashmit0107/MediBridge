@@ -118,18 +118,6 @@ export default function UserDashboardContent() {
         </div>
       </div>
 
-      {/* Read Blogs Section */}
-      <div>
-        <h2 className="text-2xl font-semibold text-gray-800">Read Blogs</h2>
-        <p className="text-gray-500 mt-2">Explore articles on nutrition, exercise...</p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          {blogTags.map(tag => (
-            <button key={tag} onClick={() => router.push(`/main/blog/${slugify(tag)}`)} className="px-4 py-2 bg-blue-100 text-blue-700 font-semibold rounded-lg hover:bg-blue-200">
-              <FaBookOpen className="inline mr-2" /> {tag}
-            </button>
-          ))}
-        </div>
-      </div>
 
       {/* Upcoming Events Table */}
       <div>

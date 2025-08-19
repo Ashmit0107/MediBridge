@@ -6,8 +6,9 @@ import { useAuth } from "../../context/AuthContext";
 import NavBar from "../../components/NavBar";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../lib/firebaseconfig";
+import { FaPlus, FaVideo, FaBookOpen, FaCommentDots } from 'react-icons/fa';
 
-// Health tips data
+
 const healthTips = [
   {
     title: "Stay Hydrated",
@@ -46,6 +47,7 @@ const healthTips = [
     )
   }
 ];
+const blogTags = ["Nutrition", "Exercise", "Reproductive Health", "Hygiene", "Mental Well-being"];
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -77,10 +79,23 @@ export default function HomePage() {
     fetchUserData();
   }, [user]);
 
-  // When profile in navbar is clicked, go to dashboard
+
   const handleProfileClick = () => {
     router.push("/DashBoard");
   };
+
+  function slugify(tag: string) {
+    // convert to lowercase, replace ampersand, collapse non-word chars/spaces to hyphens,
+    // trim leading/trailing hyphens and encode for safe URL usage
+    return encodeURIComponent(
+      tag
+        .toLowerCase()
+        .trim()
+        .replace(/&/g, "and")
+        .replace(/[\s\W-]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+    );
+  }
 
   return (
     <div className="relative min-h-screen flex flex-col">
@@ -137,7 +152,44 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Health Tips Section */}
+
+    <section className="bg-gradient-to-br from-blue-50 via-white to-blue-100 py-20 px-6">
+  <div className="max-w-7xl mx-auto">
+    {/* Section Title */}
+    <h2 className="text-4xl font-extrabold text-center mb-14 text-blue-900">Read Blogs</h2>
+    <p className="text-gray-600 text-center max-w-2xl mx-auto mb-12">
+      Explore articles on nutrition, exercise, mental well-being, and lifestyle tips written by our experts.
+    </p>
+
+    {/* Blog Tags Grid */}
+    <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
+      {blogTags.map((tag) => (
+        <div
+          key={tag}
+          role="button"
+          tabIndex={0}
+          aria-label={`Read blogs about ${tag}`}
+          onClick={() => router.push(`/main/blog/${slugify(tag)}`)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              router.push(`/main/blog/${slugify(tag)}`);
+            }
+          }}
+          className="p-6 bg-white rounded-xl shadow-lg hover:shadow-xl transition cursor-pointer flex flex-col items-center text-center"
+        >
+          <FaBookOpen className="text-blue-700 text-3xl mb-4" />
+          <h3 className="font-semibold text-lg text-blue-800">{tag}</h3>
+          <p className="text-gray-500 text-sm mt-2 max-w-[12rem] truncate" title={`Discover insights and advice on ${tag.toLowerCase()}`}>
+            Discover insights and advice on {tag.toLowerCase()}.
+          </p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+
+      
       <section className="bg-gradient-to-br from-blue-50 via-white to-blue-100 py-24 px-6">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-4xl font-extrabold text-center mb-14 text-blue-900">Health Tips For You</h2>
