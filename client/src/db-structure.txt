@@ -26,7 +26,6 @@ profile: {
   },
   dob: "1990-05-21",
   gender: "male" | "female" | "other",
-  profileImage: "https://firebasestorage.../profile.jpg"
 }
 
 ## Patient specific 
