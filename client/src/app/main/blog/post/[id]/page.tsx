@@ -2,20 +2,20 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-// 1. CRITICAL: Correct the Firebase import path to match your other components
+
 import { db } from '@/lib/firebaseconfig'; 
 import { doc, getDoc, updateDoc, increment, DocumentData } from 'firebase/firestore';
 import { useAuth } from '@/context/AuthContext';
 import { FaThumbsUp } from 'react-icons/fa';
 
-// 2. (Improvement) Create a type for your post for better code safety
+
 interface Post {
   id: string;
   topic: string;
   content: string;
   upvote: number;
   downvote: number;
-  // Add other fields like tags, authorId, etc. if they exist
+  
 }
 
 export default function PostDetailPage() {
@@ -24,7 +24,7 @@ export default function PostDetailPage() {
   const router = useRouter();
   const { user } = useAuth();
 
-  // 3. (Improvement) Use the Post type for your state
+  
   const [post, setPost] = useState<Post | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -61,7 +61,7 @@ export default function PostDetailPage() {
     try {
       const postRef = doc(db, 'posts', id);
       await updateDoc(postRef, { upvote: increment(1) });
-      // Update the state locally for instant UI feedback
+      
       setPost((prevPost) => prevPost ? { ...prevPost, upvote: prevPost.upvote + 1 } : null);
     } catch (err) {
       console.error('Failed to upvote', err);
@@ -87,7 +87,7 @@ export default function PostDetailPage() {
           &larr; Back to posts
         </button>
         <h1 className="text-4xl font-extrabold text-gray-900 mb-4">{post.topic}</h1>
-        {/* Using prose for better typography for the blog content */}
+        
         <div className="text-gray-800 leading-relaxed whitespace-pre-wrap mb-8 prose lg:prose-xl max-w-none">
           {post.content}
         </div>
