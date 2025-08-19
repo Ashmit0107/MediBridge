@@ -199,7 +199,7 @@ export default function Dashboard() {
           <div>
             <h1 className="text-3xl font-extrabold mb-6 text-blue-900 drop-shadow">Welcome to your Dashboard</h1>
             
-            <UserDashboardContent userData={userData} />
+            <UserDashboardContent />
           </div>
         );
       case 'profile':
@@ -282,7 +282,7 @@ export default function Dashboard() {
         return (
           <div>
             <h1 className="text-3xl font-extrabold mb-6 text-blue-900 drop-shadow">Welcome to your Dashboard</h1>
-            <UserDashboardContent userData={userData} />
+            <UserDashboardContent />
           </div>
         );
     }
