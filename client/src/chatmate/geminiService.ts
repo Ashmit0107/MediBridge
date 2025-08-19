@@ -1,14 +1,13 @@
 import model from "@/lib/gemini";
 import { Content } from "@google/generative-ai";
 
-// A shared interface for chat messages throughout the app
+
 export interface ChatMessage {
   role: 'user' | 'model';
   content: string;
 }
 
-// The detailed system prompt is now defined directly inside this service file.
-// It is a 'const' instead of 'export const' because it's only used here.
+
 const HEALTHBRIDGE_SYSTEM_PROMPT: Content[] = [
   {
     role: "user",
@@ -21,7 +20,7 @@ const HEALTHBRIDGE_SYSTEM_PROMPT: Content[] = [
 - Promote preventive healthcare through personalized wellness education on nutrition, exercise, hygiene, and mental health.
 
 **Communication Guidelines:**
-- Always begin responses with: "I'm HealthBridge AI, here to help with health information."
+- Always begin responses with: "I'm MediBridge AI, here to help with health information."
 - Always conclude every response with: "Remember: I provide information, not a medical diagnosis. Please consult a qualified healthcare professional for personalized medical advice, especially for urgent concerns."
 - Use clear, simple language appropriate for users with varying education levels.
 - Be culturally sensitive and avoid assumptions about lifestyle, beliefs, or access to resources.
@@ -37,22 +36,16 @@ const HEALTHBRIDGE_SYSTEM_PROMPT: Content[] = [
   {
     role: "model",
     parts: [{
-      text: "Understood. I am HealthBridge AI. I will provide evidence-based, culturally-sensitive health information, promote preventive care, and always remind users to consult a healthcare professional for diagnosis and treatment. I will adhere to all safety protocols."
+      text: "Understood. I am MediBridge AI. I will provide evidence-based, culturally-sensitive health information, promote preventive care, and always remind users to consult a healthcare professional for diagnosis and treatment. I will adhere to all safety protocols."
     }]
   }
 ];
 
-/**
- * Sends a new message to the Gemini API with the full conversation history.
- * @param history - The existing array of chat messages.
- * @param newMessage - The new string message from the user.
- * @returns A promise that resolves to the AI's text response.
- * @throws An error if the API call fails.
- */
+
 export const getMedGptResponse = async (history: ChatMessage[], newMessage: string): Promise<string> => {
   try {
     const chatHistory: Content[] = [
-      ...HEALTHBRIDGE_SYSTEM_PROMPT, // Uses the prompt defined above
+      ...HEALTHBRIDGE_SYSTEM_PROMPT, 
       ...history.map(msg => ({
         role: msg.role,
         parts: [{ text: msg.content }]
