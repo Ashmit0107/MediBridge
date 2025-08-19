@@ -5,9 +5,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getAuth, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
-import { db } from "../../utils/firebaseconfig";
+import { db } from "../../lib/firebaseconfig";
 import { useAuth } from "../../context/AuthContext";
-import NavBar from "../NavBar/page";
+import NavBar from "../../components/NavBar";
 
 
 

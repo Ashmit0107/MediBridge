@@ -3,9 +3,9 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
-import NavBar from "../NavBar/page";
+import NavBar from "../../components/NavBar";
 import { doc, getDoc } from "firebase/firestore";
-import { db } from "../../utils/firebaseconfig";
+import { db } from "../../lib/firebaseconfig";
 
 // Health tips data
 const healthTips = [

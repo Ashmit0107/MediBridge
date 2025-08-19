@@ -1,7 +1,7 @@
 "use client";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "../utils/firebaseconfig";
+import { auth } from "../lib/firebaseconfig";
 
 interface AuthContextType {
   user: { uid: string; email: string | null } | null;

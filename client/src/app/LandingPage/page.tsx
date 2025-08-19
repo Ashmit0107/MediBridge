@@ -3,7 +3,7 @@
 
 import React from "react";
 import Link from "next/link";
-import NavBar from "../NavBar/page";
+import NavBar from "../../components/NavBar";
 import { useAuth } from "../../context/AuthContext";
 import { useRouter } from "next/navigation";
 

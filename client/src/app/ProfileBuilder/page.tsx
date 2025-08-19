@@ -1,10 +1,10 @@
 "use client"
 import React, { useState, useEffect } from "react"
-import { auth, db } from "../../utils/firebaseconfig"
+import { auth, db } from "../../lib/firebaseconfig"
 import { doc, setDoc } from "firebase/firestore"
 import { useRouter } from "next/navigation"
 import { useAuth } from "../../context/AuthContext"
-import NavBar from "../NavBar/page"
+import NavBar from "../../components/NavBar"
 
 export default function ProfileBuilder() {
   const router = useRouter()

@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getAuth, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import { initializeApp } from "firebase/app";
-import { firebaseConfig } from "../../utils/firebaseconfig";
-import NavBar from "../NavBar/page";
+import { firebaseConfig } from "../../lib/firebaseconfig";
+import NavBar from "../../components/NavBar";
 
 // Initialize Firebase app if not already initialized
 try { initializeApp(firebaseConfig); } catch (e) {}
