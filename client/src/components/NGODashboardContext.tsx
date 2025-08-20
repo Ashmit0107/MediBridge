@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { db } from "@/lib/firebaseconfig";
-import { doc, getDoc, DocumentData } from "firebase/firestore";
+//import { doc, getDoc, DocumentData } from "firebase/firestore";
 import { FaBullhorn, FaTasks, FaUsers } from "react-icons/fa";
+import { collection, query, where, getDocs, doc, getDoc, DocumentData, Timestamp } from 'firebase/firestore';
 
 export default function NGODashboardContent() {
   const { user } = useAuth();
@@ -13,7 +14,9 @@ export default function NGODashboardContent() {
 
   const [userData, setUserData] = useState<DocumentData | null>(null);
   const [isDataLoading, setIsDataLoading] = useState(true);
-
+  const [registeredEvents, setRegisteredEvents] = useState<DocumentData[]>([]);
+  const [eventsLoading, setEventsLoading] = useState(true);
+  const [isChatbotOpen, setIsChatbotOpen] = useState(false);
   useEffect(() => {
     const fetchUserData = async () => {
       if (user?.uid) {
@@ -30,7 +33,46 @@ export default function NGODashboardContent() {
     };
     fetchUserData();
   }, [user]);
+useEffect(() => {
+    // This function will only run if we have userData and it contains registered event IDs
+    if (!userData || !userData.eventRegistered || userData.eventRegistered.length === 0) {
+      setEventsLoading(false);
+      setRegisteredEvents([]); // Ensure the list is empty if no events are registered
+      return;
+    }
 
+    const fetchRegisteredEvents = async () => {
+      try {
+        const eventsRef = collection(db, 'events');
+        // Use the 'in' query to fetch all documents whose ID is in the user's eventRegistered array
+        const q = query(eventsRef, where('__name__', 'in', userData.eventRegistered));
+        
+        const eventSnapshot = await getDocs(q);
+        
+        if (!eventSnapshot.empty) {
+          const eventsData = eventSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          setRegisteredEvents(eventsData);
+        }
+      } catch (error) {
+        console.error("Error fetching registered events: ", error);
+      } finally {
+        setEventsLoading(false);
+      }
+    };
+
+    fetchRegisteredEvents();
+  }, [userData]);
+
+  const formatTime = (time: string) => {
+    if (!time) return '';
+    const [hours, minutes] = time.split(':');
+    const hoursNum = parseInt(hours, 10);
+    const suffix = hoursNum >= 12 ? 'PM' : 'AM';
+    const convertedHours = ((hoursNum + 11) % 12 + 1);
+    return `${convertedHours}:${minutes} ${suffix}`;
+  };
+  
+  
   if (isDataLoading) {
     return (
       <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 text-center">
@@ -67,7 +109,7 @@ export default function NGODashboardContent() {
           <h2 className="text-2xl font-semibold text-gray-800">Manage Events</h2>
           <p className="text-gray-500 mt-2">Create and manage health camps and awareness drives.</p>
           <button
-            onClick={() => router.push("/main/ngo/events")}
+            onClick={() => router.push("/main/create-event")}
             className="mt-4 px-5 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 flex items-center gap-2"
           >
             <FaBullhorn /> Manage Events

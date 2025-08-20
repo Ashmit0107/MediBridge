@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from 'next/link';
 import { useAuth } from "@/context/AuthContext";
 import { db } from "@/lib/firebaseconfig";
-import { collection, query, where, orderBy, limit, getDocs, doc, getDoc, DocumentData } from 'firebase/firestore';
+import { collection, query, where, orderBy, limit, getDocs, doc, getDoc, DocumentData ,documentId} from 'firebase/firestore';
+
 import { FaPlus, FaVideo, FaBookOpen, FaCommentDots } from 'react-icons/fa';
 import ChatbotModal from "@/chatmate/ChatbotModal"; 
 
@@ -22,11 +23,52 @@ export default function UserDashboardContent() {
   const [latestEvent, setLatestEvent] = useState<DocumentData | null>(null);
   const [eventsLoading, setEventsLoading] = useState(true);
   const [isChatbotOpen, setIsChatbotOpen] = useState(false);
-
+  const [registeredEvents, setRegisteredEvents] = useState<DocumentData[]>([]);
+  
   const blogTags = ["Nutrition", "Exercise", "Reproductive Health", "Hygiene", "Mental Well-being"];
   const slugify = (text: string) => text.toLowerCase().replace(/\s+/g, '-');
 
-  
+
+
+  useEffect(() => {
+    const fetchRegisteredEvents = async () => {
+      // We can only fetch events if we have the user's data and they've registered for some
+      if (userData?.eventRegistered && userData.eventRegistered.length > 0) {
+        try {
+          const eventIds = userData.eventRegistered;
+          const eventsRef = collection(db, 'events');
+          
+          // Use the 'in' operator to query for documents where the ID is in our array
+          // Note: Firestore 'in' queries are limited to 30 items. For more, you'd need multiple queries.
+          const q = query(eventsRef, where(documentId(), 'in', eventIds));
+          
+          const eventSnapshot = await getDocs(q);
+
+          if (!eventSnapshot.empty) {
+            const eventsData = eventSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            setRegisteredEvents(eventsData);
+          } else {
+            setRegisteredEvents([]); // User has registered IDs but events might be deleted
+          }
+        } catch (error) {
+          console.error("Error fetching registered events: ", error);
+        } finally {
+          setEventsLoading(false);
+        }
+      } else {
+        // If the user has no registered events, we're done loading.
+        setRegisteredEvents([]);
+        setEventsLoading(false);
+      }
+    };
+    
+    // Only run this fetch logic after the user's data has been loaded
+    if (!isDataLoading) {
+      fetchRegisteredEvents();
+    }
+  }, [userData, isDataLoading]);
+
+
   useEffect(() => {
     const fetchUserData = async () => {
       if (user?.uid) {
@@ -121,22 +163,37 @@ export default function UserDashboardContent() {
 
       {/* Upcoming Events Table */}
       <div>
-        <h2 className="text-2xl font-semibold text-gray-800">Upcoming Events</h2>
+        <h2 className="text-2xl font-semibold text-gray-800">My Registered Events</h2>
         <div className="mt-4 bg-white rounded-lg shadow-md p-4 border border-gray-200">
-          <div className="hidden md:grid grid-cols-6 gap-4 px-4 py-2 text-left text-sm font-semibold text-gray-500">
-            <div className="col-span-1">Event</div><div className="col-span-1">Date & Time</div><div className="col-span-1">Organizer</div><div className="col-span-1">Location</div><div className="col-span-1">Type</div><div className="col-span-1">Action</div>
+          {/* Updated table headers */}
+          <div className="hidden md:grid grid-cols-5 gap-4 px-4 py-2 text-left text-sm font-semibold text-gray-500">
+            <div className="col-span-2">Event Name</div>
+            <div>Date & Time</div>
+            <div>Status</div>
+            <div className="text-right">Action</div>
           </div>
-          {eventsLoading ? <p className="p-4">Loading event...</p> : (
-            latestEvent ? (
-              <div className="grid grid-cols-1 md:grid-cols-6 gap-4 items-center px-4 py-3 border-t text-gray-800">
-                <div className="font-semibold">{latestEvent.eventType}</div>
-                <div>{latestEvent.date}, {formatTime(latestEvent.time)}</div>
-                <div>{latestEvent.organizerDisplayName}</div>
-                <div>{latestEvent.location}</div>
-                <div><span className="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">{latestEvent.eventType}</span></div>
-                <div><button onClick={() => router.push(`/main/events/${latestEvent.id}`)} className="font-semibold text-blue-600 hover:underline">View Details</button></div>
-              </div>
-            ) : <p className="p-4 text-gray-500">No upcoming events right now.</p>
+          {eventsLoading ? <p className="p-4">Loading your events...</p> : (
+            registeredEvents.length > 0 ? (
+              // Map over the array of registered events
+              registeredEvents.map(event => (
+                <div key={event.id} className="grid grid-cols-2 md:grid-cols-5 gap-4 items-center px-4 py-3 border-t text-gray-800">
+                  <div className="col-span-2 font-semibold">{event.eventType}</div>
+                  <div>{event.date}, {formatTime(event.time)}</div>
+                  <div>
+                    <span className={`px-3 py-1 text-xs font-semibold rounded-full ${
+                      event.currentStatus === 'upcoming' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                    }`}>
+                      {event.currentStatus}
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <button onClick={() => router.push(`/main/events/${event.id}`)} className="font-semibold text-blue-600 hover:underline">
+                      View Details
+                    </button>
+                  </div>
+                </div>
+              ))
+            ) : <p className="p-4 text-gray-500">You haven't registered for any events yet.</p>
           )}
         </div>
       </div>

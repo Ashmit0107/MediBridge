@@ -116,7 +116,7 @@ export default function DoctorDashboardContent() {
             onClick={() => router.push("/main/doctor/appointments")}
             className="mt-4 px-5 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 flex items-center gap-2"
           >
-            <FaCalendarCheck /> View Appointments
+            <FaCalendarCheck /> Create Blogs
           </button>
         </div>
         <div>

@@ -4,9 +4,10 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
 import NavBar from "../../components/NavBar";
-import { doc, getDoc } from "firebase/firestore";
+
 import { db } from "../../lib/firebaseconfig";
 import { FaPlus, FaVideo, FaBookOpen, FaCommentDots } from 'react-icons/fa';
+import { doc, getDoc, collection, query, where, onSnapshot, DocumentData, Timestamp, updateDoc, arrayUnion } from "firebase/firestore";
 
 
 const healthTips = [
@@ -55,6 +56,10 @@ export default function HomePage() {
   const [userData, setUserData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
+   const [events, setEvents] = useState<DocumentData[]>([]);
+  const [eventsLoading, setEventsLoading] = useState(true);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
   useEffect(() => {
     const fetchUserData = async () => {
       if (!user) {
@@ -78,6 +83,90 @@ export default function HomePage() {
     
     fetchUserData();
   }, [user]);
+  //   useEffect(() => {
+  //   const q = query(collection(db, 'events'), where('currentStatus', '==', 'upcoming'));
+
+  //   const unsubscribe = onSnapshot(q, async (snapshot) => {
+      
+  //     const eventsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Array<{ id: string; creatorId?: string; creatorEmail?: string; [key: string]: any }>;
+
+      
+  //     const eventsWithOrganizers = await Promise.all(
+  //       eventsData.map(async (event) => {
+  //         let organizerName = event.creatorEmail || 'Unknown Organizer';
+  //         if (event.creatorId) {
+  //           const userRef = doc(db, 'users', event.creatorId);
+  //           const userSnap = await getDoc(userRef);
+  //           if (userSnap.exists()) {
+              
+  //             const data = userSnap.data();
+  //             organizerName = data.ngo_details?.organization_name || data.profile?.name || organizerName;
+  //           }
+  //         }
+  //         return { ...event, organizerName };
+  //       })
+  //     );
+      
+  //     setEvents(eventsWithOrganizers);
+  //     setEventsLoading(false);
+  //   });
+
+  //   return () => unsubscribe(); 
+  // }, []);
+
+  // const handleRegisterClick = (eventId: string) => {
+    
+  //   router.push(`/events/${eventId}`);
+  // };
+
+    useEffect(() => {
+    const q = query(collection(db, 'events'), where('currentStatus', '==', 'upcoming'));
+
+    const unsubscribe = onSnapshot(q, async (snapshot) => {
+      const eventsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Array<{ id: string; creatorId?: string; creatorEmail?: string; [key: string]: any }>;
+      const eventsWithOrganizers = await Promise.all(
+        eventsData.map(async (event) => {
+          let organizerName = event.creatorEmail || 'Unknown Organizer';
+          if (event.creatorId) {
+            const userRef = doc(db, 'users', event.creatorId);
+            const userSnap = await getDoc(userRef);
+            if (userSnap.exists()) {
+              const data = userSnap.data();
+              organizerName = data.ngo_details?.organization_name || data.profile?.name || organizerName;
+            }
+          }
+          return { ...event, organizerName };
+        })
+      );
+      setEvents(eventsWithOrganizers);
+      setEventsLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  
+
+  // <<< FIXED: Replaced incorrect logic with the correct database update logic
+  const handleRegisterClick = async (eventId: string) => {
+    if (!user) {
+      setToastMessage("Please log in to register for events.");
+      setTimeout(() => setToastMessage(null), 3000);
+      return;
+    }
+    try {
+      const userRef = doc(db, "users", user.uid);
+      await updateDoc(userRef, {
+        eventRegistered: arrayUnion(eventId)
+      });
+      setToastMessage("Successfully registered for the event!");
+    } catch (error) {
+      console.error("Error registering for event:", error);
+      setToastMessage("Registration failed. Please try again.");
+    } finally {
+      setTimeout(() => setToastMessage(null), 3000);
+    }
+  };
 
 
   const handleProfileClick = () => {
@@ -85,8 +174,7 @@ export default function HomePage() {
   };
 
   function slugify(tag: string) {
-    // convert to lowercase, replace ampersand, collapse non-word chars/spaces to hyphens,
-    // trim leading/trailing hyphens and encode for safe URL usage
+    
     return encodeURIComponent(
       tag
         .toLowerCase()
@@ -187,6 +275,48 @@ export default function HomePage() {
     </div>
   </div>
 </section>
+        <section className="py-24 px-6">
+        <div className="max-w-7xl mx-auto">
+          <h2 className="text-4xl font-extrabold text-center mb-14 text-blue-900">Upcoming Events</h2>
+          {eventsLoading ? (
+            <p className="text-center text-gray-600">Loading events...</p>
+          ) : events.length > 0 ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {events.map((event) => (
+                <div key={event.id} className="bg-white rounded-2xl shadow-lg overflow-hidden flex flex-col">
+                  <div className="p-6 flex-grow">
+                    <div className="flex justify-between items-start mb-4">
+                      <h3 className="font-bold text-xl text-blue-800">{event.eventType}</h3>
+                      <span className="px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full capitalize">
+                        {event.currentStatus}
+                      </span>
+                    </div>
+                    <p className="text-sm text-gray-500 mb-2">
+                      <span className="font-semibold">By:</span> {event.organizerName}
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      <span className="font-semibold">When:</span> {new Date(event.date).toDateString()} at {event.time}
+                    </p>
+                  </div>
+                  <div className="p-6 bg-blue-50">
+                    <button 
+                      onClick={() => handleRegisterClick(event.id)}
+                      className="w-full px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 shadow-md transition-colors"
+                    >
+                      Register
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-center text-gray-600">No upcoming events at the moment. Please check back later!</p>
+          )}
+        </div>
+      </section>
+      
+      
+
 
 
       
@@ -231,6 +361,11 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+      {toastMessage && (
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 p-3 px-6 rounded-full text-sm font-semibold shadow-lg bg-gray-800 text-white transition-opacity duration-300">
+          {toastMessage}
+        </div>
+      )}
     </div>
   );
 }
