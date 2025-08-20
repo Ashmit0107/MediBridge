@@ -70,7 +70,7 @@ export default function NGODashboardContent() {
             onClick={() => router.push("/main/ngo/events")}
             className="mt-4 px-5 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 flex items-center gap-2"
           >
-            <FaBullhorn /> View Events
+            <FaBullhorn /> Manage Events
           </button>
         </div>
         <div>

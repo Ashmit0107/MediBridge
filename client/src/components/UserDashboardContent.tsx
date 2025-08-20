@@ -110,7 +110,7 @@ export default function UserDashboardContent() {
         <div>
           <h2 className="text-2xl font-semibold text-gray-800">Consult Now with Doctor</h2>
           <p className="text-gray-500 mt-2">Connect with a doctor for a telemedicine consultation.</p>
-          <Link href="/main/consultation/schedule" passHref>
+          <Link href="/main/consultation" passHref>
             <button className="mt-4 px-5 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 flex items-center gap-2">
               <FaVideo /> Consult Now
             </button>
