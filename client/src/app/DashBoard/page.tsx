@@ -11,6 +11,8 @@ import UserDashboardHeader from '@/components/UserDashboardHeader';
 import UserDashboardContent from '@/components/UserDashboardContent';
 import DoctorDashboardHeader from "@/components/DoctorDashboardHeader";
 import DoctorDashboardContent from "@/components/DoctorDashboardContent";
+import NGODashboardHeader from "@/components/NGODashboardHeader";
+import NGODashboardContent from "@/components/NGODashboardContext";
 
 export default function Dashboard() {
   const [userData, setUserData] = useState<any>(null);
@@ -21,7 +23,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (loading) return; 
     if (!user) {
-      router.push("/SignUp");
+      router.push("/Login");
       return;
     }
     const fetchData = async () => {
@@ -36,7 +38,7 @@ export default function Dashboard() {
 
   const handleLogout = async () => {
     await signOut(auth);
-    router.push("/SignUp");
+    router.push("/Login");
   };
 
   const [activeView, setActiveView] = useState<string>('dashboard');
@@ -50,6 +52,14 @@ export default function Dashboard() {
             <div>
               <DoctorDashboardHeader />
               <DoctorDashboardContent />
+            </div>
+          );
+        }
+        if (userData?.role === 'ngo') {
+          return (
+            <div>
+              <NGODashboardHeader />
+              <NGODashboardContent />
             </div>
           );
         }
@@ -129,12 +139,46 @@ export default function Dashboard() {
             </div>
           </div>
         );
+      case 'ngo-details':
+        return (
+          <div>
+            <h1 className="text-3xl font-extrabold mb-6 text-green-900 drop-shadow">NGO Details</h1>
+            {userData?.role === "ngo" && userData.ngo_details ? (
+              <div className="p-6 bg-green-50 rounded-xl shadow flex flex-col gap-2">
+                <h2 className="text-xl font-semibold mb-4 text-green-800">Organization Information</h2>
+                <p className="text-black"><strong>Organization Name:</strong> {userData.ngo_details.organization_name}</p>
+                <p className="text-black"><strong>Registration ID:</strong> {userData.ngo_details.registration_id}</p>
+                <p className="text-black"><strong>Mission:</strong> {userData.ngo_details.mission}</p>
+                <p className="text-black"><strong>Focus Areas:</strong> {userData.ngo_details.focus_areas?.join(", ")}</p>
+                <h3 className="text-lg font-semibold mt-4 text-green-800">Contact Person</h3>
+                <p className="text-black"><strong>Name:</strong> {userData.ngo_details.contact_person?.name}</p>
+                <p className="text-black"><strong>Designation:</strong> {userData.ngo_details.contact_person?.designation}</p>
+                <p className="text-black"><strong>Phone:</strong> {userData.ngo_details.contact_person?.phone}</p>
+                <p className="text-black"><strong>Email:</strong> {userData.ngo_details.contact_person?.email}</p>
+                <h3 className="text-lg font-semibold mt-4 text-green-800">Office Address</h3>
+                <p className="text-black">
+                  {userData.ngo_details.office_address?.street}, {userData.ngo_details.office_address?.city}, {userData.ngo_details.office_address?.state} - {userData.ngo_details.office_address?.pincode}
+                </p>
+              </div>
+            ) : (
+              <p className="text-gray-600">NGO details are only available for NGOs.</p>
+            )}
+          </div>
+        );
       default:
         if (userData?.role === 'doctor') {
           return (
             <div>
               <DoctorDashboardHeader />
               <DoctorDashboardContent />
+            </div>
+          );
+        }
+        if (userData?.role === 'ngo') {
+          return (
+            <div>
+              <NGODashboardHeader />
+              <NGODashboardContent />
             </div>
           );
         }
@@ -175,6 +219,15 @@ export default function Dashboard() {
                 className={`block w-full text-left p-2 rounded font-semibold text-blue-700 hover:bg-blue-100 ${activeView === 'health-records' ? 'bg-blue-100' : ''}`}
               >
                 {userData.role === 'doctor' ? 'Clinic Options' : 'Health Records'}
+              </button>
+            )}
+
+            {userData?.role === 'ngo' && (
+              <button
+                onClick={() => setActiveView('ngo-details')}
+                className={`block w-full text-left p-2 rounded font-semibold text-green-700 hover:bg-green-100 ${activeView === 'ngo-details' ? 'bg-green-100' : ''}`}
+              >
+                NGO Details
               </button>
             )}
             
