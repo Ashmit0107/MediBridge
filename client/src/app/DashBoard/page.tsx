@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getAuth, signOut } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+//import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../lib/firebaseconfig";
 import { useAuth } from "../../context/AuthContext";
 import NavBar from "../../components/NavBar";
@@ -13,6 +13,19 @@ import DoctorDashboardHeader from "@/components/DoctorDashboardHeader";
 import DoctorDashboardContent from "@/components/DoctorDashboardContent";
 import NGODashboardHeader from "@/components/NGODashboardHeader";
 import NGODashboardContent from "@/components/NGODashboardContext";
+
+import { doc, getDoc, collection, query, where, onSnapshot, DocumentData, Timestamp } from "firebase/firestore";
+
+
+
+const formatDateTime = (timestamp: Timestamp) => {
+  if (!timestamp) return 'Date not set';
+  return timestamp.toDate().toLocaleString('en-US', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+};
+
 
 export default function Dashboard() {
   const [userData, setUserData] = useState<any>(null);
@@ -36,12 +49,56 @@ export default function Dashboard() {
     fetchData();
   }, [user, loading, router]);
 
+
+  const [activeView, setActiveView] = useState<string>('dashboard');
+
+  const [appointments, setAppointments] = useState<DocumentData[]>([]);
+  const [appointmentsLoading, setAppointmentsLoading] = useState(true);
+
+  useEffect(() => {
+    
+    if (activeView !== 'appointments' || !user || !userData?.role) {
+      return;
+    }
+
+    setAppointmentsLoading(true);
+
+    
+    const userRoleField = userData.role === 'doctor' ? 'doctorAllottedId' : 'userId';
+
+    
+    const q = query(
+      collection(db, 'consultations'),
+      where(userRoleField, '==', user.uid),
+      where('status', '==', 'pending') 
+    );
+
+    
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const docs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      setAppointments(docs);
+      setAppointmentsLoading(false);
+    });
+
+    
+    return () => unsubscribe();
+  }, [activeView, user, userData]); 
+
+
   const handleLogout = async () => {
     await signOut(auth);
     router.push("/Login");
   };
 
-  const [activeView, setActiveView] = useState<string>('dashboard');
+   const handleJoinNow = (roomCode: string) => {
+    if (roomCode) {
+      
+      router.push(`/meeting/${roomCode}`);
+    } else {
+      
+      alert("This appointment is still pending approval. A meeting room is not yet available.");
+    }
+  };
 
   
   const renderContent = () => {
@@ -124,10 +181,36 @@ export default function Dashboard() {
       case 'appointments':
         return (
           <div>
-            <h1 className="text-3xl font-extrabold mb-6 text-blue-900 drop-shadow">Appointments</h1>
-            <div className="p-6 bg-blue-50 rounded-xl shadow">
-              <p className="text-gray-600">Appointments feature coming soon...</p>
-            </div>
+            <h1 className="text-3xl font-extrabold mb-6 text-blue-900 drop-shadow">Pending Appointments</h1>
+            {appointmentsLoading ? (
+              <p>Loading your pending appointments...</p>
+            ) : appointments.length > 0 ? (
+              <div className="space-y-4">
+                {appointments.map(app => (
+                  <div key={app.id} className="p-4 bg-yellow-50 rounded-xl shadow-sm border border-yellow-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div className="space-y-1">
+                      <p className="font-bold text-yellow-800">
+                        {/* Show patient or doctor name depending on role */}
+                        {userData.role === 'doctor' ? `Patient: ${app.userName}` : `Doctor: ${app.doctorAllottedName}`}
+                      </p>
+                      <p className="text-sm text-gray-600">{formatDateTime(app.dateTime)}</p>
+                    </div>
+                    {/* The "Join Now" button is present, but will be disabled as 'roomCode' is null for pending items */}
+                    <button 
+                      onClick={() => handleJoinNow(app.roomCode)}
+                      disabled={!app.roomCode}
+                      className="w-full md:w-auto px-4 py-2 bg-gray-400 text-white font-semibold rounded-lg cursor-not-allowed shadow-md"
+                    >
+                      Join Now
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="p-6 bg-blue-50 rounded-xl shadow-sm text-center">
+                <p className="text-gray-600">You have no pending appointments.</p>
+              </div>
+            )}
           </div>
         );
       case 'settings':

@@ -143,7 +143,7 @@ export default function DoctorDashboardContent() {
           <h2 className="text-2xl font-semibold text-gray-800">Track OutBreak</h2>
           <p className="text-gray-500 mt-2">Monitor and manage disease outbreaks in your area.</p>
           <button
-            onClick={() => router.push("/main/doctor/outbreaks")}
+            onClick={() => router.push("/main/diseasemap")}
             className="mt-4 px-5 py-2 bg-black text-white font-semibold rounded-lg hover:bg-red-700 flex items-center gap-2"
           >
             <MdApi /> View Outbreaks
