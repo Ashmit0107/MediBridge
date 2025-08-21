@@ -1,15 +1,12 @@
 
-
 'use client';
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-
 import { db } from '@/lib/firebaseconfig'; 
 import { collection, query, where, orderBy, getDocs, DocumentData } from 'firebase/firestore';
 import BlogPostCard from '@/components/BlogPostCard';
 import UserDashboardHeader from '@/components/UserDashboardHeader'; 
-
 
 interface Post { 
   id: string; 
@@ -31,7 +28,6 @@ export default function BlogListPage() {
   const tagSlug = (params?.tag as string);
   const displayTagName = unslugify(tagSlug);
   
-  
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -49,7 +45,17 @@ export default function BlogListPage() {
         );
         const querySnapshot = await getDocs(q);
         
-        const fetchedPosts = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Post));
+        const fetchedPosts = querySnapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            topic: data.topic ?? data.Title ?? '', 
+            content: data.content,
+            upvote: data.upvote,
+            downvote: data.downvote,
+            tags: data.tags ?? [],
+          } as Post;
+        });
         setPosts(fetchedPosts);
       } catch (error) { 
         console.error("FIREBASE QUERY FAILED:", error); 
@@ -61,8 +67,10 @@ export default function BlogListPage() {
     fetchPosts();
   }, [tagSlug, displayTagName]);
 
+  
   return (
     <div className="bg-gray-50 min-h-screen">
+       
       <UserDashboardHeader />
       <main className="max-w-4xl mx-auto py-10 px-4 sm:px-6 lg:px-8">
         <button onClick={() => router.back()} className="text-sm font-semibold text-gray-600 hover:text-gray-900 mb-6">
@@ -81,12 +89,11 @@ export default function BlogListPage() {
 
         {!loading && posts.length > 0 && (
           <div>
-            
             {posts.map(post => (<BlogPostCard key={post.id} post={post} />))}
           </div>
         )}
-
         
+        {/* ... pagination JSX ... */}
         {!loading && posts.length > 0 && (
           <div className="mt-12 flex justify-center items-center space-x-2 text-sm">
             <button className="p-2 w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-200 text-gray-500">&lt;</button>
