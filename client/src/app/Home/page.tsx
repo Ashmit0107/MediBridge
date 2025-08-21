@@ -56,9 +56,14 @@ export default function HomePage() {
   const [userData, setUserData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-   const [events, setEvents] = useState<DocumentData[]>([]);
+  const [events, setEvents] = useState<DocumentData[]>([]);
   const [eventsLoading, setEventsLoading] = useState(true);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [confirmModal, setConfirmModal] = useState<{
+    open: boolean;
+    type: 'register' | 'unregister' | null;
+    eventId: string | null;
+  }>({ open: false, type: null, eventId: null });
 
   useEffect(() => {
     const fetchUserData = async () => {
@@ -66,11 +71,11 @@ export default function HomePage() {
         setLoading(false);
         return;
       }
-      
+
       try {
         const userRef = doc(db, "users", user.uid);
         const userSnap = await getDoc(userRef);
-        
+
         if (userSnap.exists()) {
           setUserData(userSnap.data());
         }
@@ -80,17 +85,17 @@ export default function HomePage() {
         setLoading(false);
       }
     };
-    
+
     fetchUserData();
   }, [user]);
   //   useEffect(() => {
   //   const q = query(collection(db, 'events'), where('currentStatus', '==', 'upcoming'));
 
   //   const unsubscribe = onSnapshot(q, async (snapshot) => {
-      
+
   //     const eventsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Array<{ id: string; creatorId?: string; creatorEmail?: string; [key: string]: any }>;
 
-      
+
   //     const eventsWithOrganizers = await Promise.all(
   //       eventsData.map(async (event) => {
   //         let organizerName = event.creatorEmail || 'Unknown Organizer';
@@ -98,7 +103,7 @@ export default function HomePage() {
   //           const userRef = doc(db, 'users', event.creatorId);
   //           const userSnap = await getDoc(userRef);
   //           if (userSnap.exists()) {
-              
+
   //             const data = userSnap.data();
   //             organizerName = data.ngo_details?.organization_name || data.profile?.name || organizerName;
   //           }
@@ -106,7 +111,7 @@ export default function HomePage() {
   //         return { ...event, organizerName };
   //       })
   //     );
-      
+
   //     setEvents(eventsWithOrganizers);
   //     setEventsLoading(false);
   //   });
@@ -115,15 +120,15 @@ export default function HomePage() {
   // }, []);
 
   // const handleRegisterClick = (eventId: string) => {
-    
+
   //   router.push(`/events/${eventId}`);
   // };
 
-    useEffect(() => {
+  useEffect(() => {
     const q = query(collection(db, 'events'), where('currentStatus', '==', 'upcoming'));
 
     const unsubscribe = onSnapshot(q, async (snapshot) => {
-      const eventsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Array<{ id: string; creatorId?: string; creatorEmail?: string; [key: string]: any }>;
+      const eventsData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) as Array<{ id: string; creatorId?: string; creatorEmail?: string;[key: string]: any }>;
       const eventsWithOrganizers = await Promise.all(
         eventsData.map(async (event) => {
           let organizerName = event.creatorEmail || 'Unknown Organizer';
@@ -145,26 +150,64 @@ export default function HomePage() {
     return () => unsubscribe();
   }, []);
 
-  
+
 
   // <<< FIXED: Replaced incorrect logic with the correct database update logic
-  const handleRegisterClick = async (eventId: string) => {
-    if (!user) {
+
+  // Show confirmation modal before actual register/unregister
+  const handleRegisterClick = (eventId: string) => {
+    setConfirmModal({ open: true, type: 'register', eventId });
+  };
+
+  const handleUnregisterClick = (eventId: string) => {
+    setConfirmModal({ open: true, type: 'unregister', eventId });
+  };
+
+  // Actual register logic
+  const confirmRegister = async () => {
+    if (!user || !confirmModal.eventId) {
       setToastMessage("Please log in to register for events.");
       setTimeout(() => setToastMessage(null), 3000);
+      setConfirmModal({ open: false, type: null, eventId: null });
       return;
     }
     try {
       const userRef = doc(db, "users", user.uid);
       await updateDoc(userRef, {
-        eventRegistered: arrayUnion(eventId)
+        eventRegistered: arrayUnion(confirmModal.eventId)
       });
       setToastMessage("Successfully registered for the event!");
+      setUserData((prev: any) => ({ ...prev, eventRegistered: [...(prev?.eventRegistered || []), confirmModal.eventId] }));
     } catch (error) {
       console.error("Error registering for event:", error);
       setToastMessage("Registration failed. Please try again.");
     } finally {
       setTimeout(() => setToastMessage(null), 3000);
+      setConfirmModal({ open: false, type: null, eventId: null });
+    }
+  };
+
+  // Actual unregister logic
+  const confirmUnregister = async () => {
+    if (!user || !confirmModal.eventId) {
+      setToastMessage("Please log in to unregister for events.");
+      setTimeout(() => setToastMessage(null), 3000);
+      setConfirmModal({ open: false, type: null, eventId: null });
+      return;
+    }
+    try {
+      const userRef = doc(db, "users", user.uid);
+      await updateDoc(userRef, {
+        eventRegistered: (userData?.eventRegistered || []).filter((id: string) => id !== confirmModal.eventId)
+      });
+      setToastMessage("You have unregistered from the event.");
+      setUserData((prev: any) => ({ ...prev, eventRegistered: (prev?.eventRegistered || []).filter((id: string) => id !== confirmModal.eventId) }));
+    } catch (error) {
+      console.error("Error unregistering for event:", error);
+      setToastMessage("Unregistration failed. Please try again.");
+    } finally {
+      setTimeout(() => setToastMessage(null), 3000);
+      setConfirmModal({ open: false, type: null, eventId: null });
     }
   };
 
@@ -174,7 +217,7 @@ export default function HomePage() {
   };
 
   function slugify(tag: string) {
-    
+
     return encodeURIComponent(
       tag
         .toLowerCase()
@@ -189,7 +232,7 @@ export default function HomePage() {
     <div className="relative min-h-screen flex flex-col">
       {/* Full-page background gradient */}
       <div className="fixed inset-0 -z-10 bg-gradient-to-br from-white via-blue-50 to-blue-100" aria-hidden="true" />
-      
+
       {/* Navbar */}
       <NavBar user={user ? { name: userData?.name || user.email?.split("@")[0], email: user.email } : undefined} onProfileClick={handleProfileClick} />
 
@@ -241,85 +284,128 @@ export default function HomePage() {
       </section>
 
 
-    <section className="bg-gradient-to-br from-blue-50 via-white to-blue-100 py-20 px-6">
-  <div className="max-w-7xl mx-auto">
-    {/* Section Title */}
-    <h2 className="text-4xl font-extrabold text-center mb-14 text-blue-900">Read Blogs</h2>
-    <p className="text-gray-600 text-center max-w-2xl mx-auto mb-12">
-      Explore articles on nutrition, exercise, mental well-being, and lifestyle tips written by our experts.
-    </p>
-
-    {/* Blog Tags Grid */}
-    <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
-      {blogTags.map((tag) => (
-        <div
-          key={tag}
-          role="button"
-          tabIndex={0}
-          aria-label={`Read blogs about ${tag}`}
-          onClick={() => router.push(`/main/blog/${slugify(tag)}`)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              router.push(`/main/blog/${slugify(tag)}`);
-            }
-          }}
-          className="p-6 bg-white rounded-xl shadow-lg hover:shadow-xl transition cursor-pointer flex flex-col items-center text-center"
-        >
-          <FaBookOpen className="text-blue-700 text-3xl mb-4" />
-          <h3 className="font-semibold text-lg text-blue-800">{tag}</h3>
-          <p className="text-gray-500 text-sm mt-2 max-w-[12rem] truncate" title={`Discover insights and advice on ${tag.toLowerCase()}`}>
-            Discover insights and advice on {tag.toLowerCase()}.
+      <section className="bg-gradient-to-br from-blue-50 via-white to-blue-100 py-20 px-6">
+        <div className="max-w-7xl mx-auto">
+          {/* Section Title */}
+          <h2 className="text-4xl font-extrabold text-center mb-14 text-blue-900">Read Blogs</h2>
+          <p className="text-gray-600 text-center max-w-2xl mx-auto mb-12">
+            Explore articles on nutrition, exercise, mental well-being, and lifestyle tips written by our experts.
           </p>
+
+          {/* Blog Tags Grid */}
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
+            {blogTags.map((tag) => (
+              <div
+                key={tag}
+                role="button"
+                tabIndex={0}
+                aria-label={`Read blogs about ${tag}`}
+                onClick={() => router.push(`/main/blog/${slugify(tag)}`)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    router.push(`/main/blog/${slugify(tag)}`);
+                  }
+                }}
+                className="p-6 bg-white rounded-xl shadow-lg hover:shadow-xl transition cursor-pointer flex flex-col items-center text-center"
+              >
+                <FaBookOpen className="text-blue-700 text-3xl mb-4" />
+                <h3 className="font-semibold text-lg text-blue-800">{tag}</h3>
+                <p className="text-gray-500 text-sm mt-2 max-w-[12rem] truncate" title={`Discover insights and advice on ${tag.toLowerCase()}`}>
+                  Discover insights and advice on {tag.toLowerCase()}.
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
-      ))}
-    </div>
-  </div>
-</section>
-        <section className="py-24 px-6">
+      </section>
+
+      {/* Event Registration */}
+      <section className="py-24 px-6">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-4xl font-extrabold text-center mb-14 text-blue-900">Upcoming Events</h2>
           {eventsLoading ? (
             <p className="text-center text-gray-600">Loading events...</p>
           ) : events.length > 0 ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {events.map((event) => (
-                <div key={event.id} className="bg-white rounded-2xl shadow-lg overflow-hidden flex flex-col">
-                  <div className="p-6 flex-grow">
-                    <div className="flex justify-between items-start mb-4">
-                      <h3 className="font-bold text-xl text-blue-800">{event.eventType}</h3>
-                      <span className="px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full capitalize">
-                        {event.currentStatus}
-                      </span>
-                    </div>
-                    <p className="text-sm text-gray-500 mb-2">
-                      <span className="font-semibold">By:</span> {event.organizerName}
-                    </p>
-                    <p className="text-sm text-gray-500">
-                      <span className="font-semibold">When:</span> {new Date(event.date).toDateString()} at {event.time}
-                    </p>
-                  </div>
-                  <div className="p-6 bg-blue-50">
-                    <button 
-                      onClick={() => handleRegisterClick(event.id)}
-                      className="w-full px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 shadow-md transition-colors"
+            <div className="relative">
+              {/* Slider buttons */}
+              <button
+                type="button"
+                aria-label="Scroll left"
+                className="absolute left-0 top-1/2 -translate-y-1/2 z-10 bg-white/80 rounded-full shadow p-2 hover:bg-blue-100 transition hidden md:block"
+                onClick={() => {
+                  const slider = document.getElementById('events-slider');
+                  if (slider) slider.scrollBy({ left: -350, behavior: 'smooth' });
+                }}
+              >
+                <svg className="w-6 h-6 text-blue-700" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              </button>
+              <button
+                type="button"
+                aria-label="Scroll right"
+                className="absolute right-0 top-1/2 -translate-y-1/2 z-10 bg-white/80 rounded-full shadow p-2 hover:bg-blue-100 transition hidden md:block"
+                onClick={() => {
+                  const slider = document.getElementById('events-slider');
+                  if (slider) slider.scrollBy({ left: 350, behavior: 'smooth' });
+                }}
+              >
+                <svg className="w-6 h-6 text-blue-700" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+              </button>
+              {/* Horizontal slider */}
+              <div
+                id="events-slider"
+                className="flex gap-8 overflow-x-auto snap-x snap-mandatory pb-4 px-1 scrollbar-thin scrollbar-thumb-blue-200 scrollbar-track-blue-50"
+                style={{ scrollBehavior: 'smooth' }}
+              >
+                {events.map((event) => {
+                  const isRegistered = userData?.eventRegistered?.includes(event.id);
+                  return (
+                    <div
+                      key={event.id}
+                      className="min-w-[320px] max-w-xs bg-white rounded-2xl shadow-lg overflow-hidden flex flex-col snap-center"
                     >
-                      Register
-                    </button>
-                  </div>
-                </div>
-              ))}
+                      <div className="p-6 flex-grow">
+                        <div className="flex justify-between items-start mb-4">
+                          <h3 className="font-bold text-xl text-blue-800">{event.eventType}</h3>
+                          <span className="px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full capitalize">
+                            {event.currentStatus}
+                          </span>
+                        </div>
+                        <p className="text-sm text-gray-500 mb-2">
+                          <span className="font-semibold">By:</span> {event.organizerName}
+                        </p>
+                        <p className="text-sm text-gray-500">
+                          <span className="font-semibold">When:</span> {new Date(event.date).toDateString()} at {event.time}
+                        </p>
+                      </div>
+                      <div className="p-6 bg-blue-50">
+                        {isRegistered ? (
+                          <button
+                            onClick={() => handleUnregisterClick(event.id)}
+                            className="w-full px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 shadow-md transition-colors"
+                          >
+                            Registered
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleRegisterClick(event.id)}
+                            className="w-full px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 shadow-md transition-colors"
+                          >
+                            Register
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           ) : (
             <p className="text-center text-gray-600">No upcoming events at the moment. Please check back later!</p>
           )}
         </div>
       </section>
-      
-      
 
-
-
-      
+      {/* Health Tips */}
       <section className="bg-gradient-to-br from-blue-50 via-white to-blue-100 py-24 px-6">
         <div className="max-w-7xl mx-auto">
           <h2 className="text-4xl font-extrabold text-center mb-14 text-blue-900">Health Tips For You</h2>
@@ -364,6 +450,36 @@ export default function HomePage() {
       {toastMessage && (
         <div className="fixed bottom-5 left-1/2 -translate-x-1/2 p-3 px-6 rounded-full text-sm font-semibold shadow-lg bg-gray-800 text-white transition-opacity duration-300">
           {toastMessage}
+        </div>
+      )}
+
+      {/* Confirmation Modal */}
+      {confirmModal.open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+          <div className="bg-white rounded-xl shadow-xl p-8 max-w-sm w-full text-center">
+            <h3 className="text-xl font-bold mb-4 text-blue-900">
+              {confirmModal.type === 'register' ? 'Confirm Registration' : 'Confirm Unregistration'}
+            </h3>
+            <p className="mb-6 text-gray-700">
+              {confirmModal.type === 'register'
+                ? 'Are you sure you want to register for this event?'
+                : 'Are you sure you want to unregister from this event?'}
+            </p>
+            <div className="flex gap-4 justify-center">
+              <button
+                className="px-6 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition"
+                onClick={confirmModal.type === 'register' ? confirmRegister : confirmUnregister}
+              >
+                Yes
+              </button>
+              <button
+                className="px-6 py-2 rounded-lg bg-gray-200 text-gray-800 font-semibold hover:bg-gray-300 transition"
+                onClick={() => setConfirmModal({ open: false, type: null, eventId: null })}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
