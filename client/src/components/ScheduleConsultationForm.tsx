@@ -145,18 +145,17 @@ export default function ScheduleConsultationForm() {
   const labelStyles = "block text-sm font-bold text-blue-700";
 
   return (
-    <div className="max-w-3xl mx-auto p-4 sm:p-8">
+    <div className="max-w-3xl mx-auto p-4 mt-4 sm:p-8 bg-white rounded-lg shadow-none border-0">
       <button onClick={() => isSubmitted ? handleScheduleAnother() : router.back()} className="text-sm font-semibold text-blue-600 hover:text-blue-800 mb-6 flex items-center">
         &larr; Back
       </button>
 
       
       {isSubmitted && confirmationData ? (
-       
         <div className="text-center">
           <h1 className="text-4xl font-extrabold text-blue-700">Request Submitted!</h1>
           <p className="mt-2 text-blue-500">Your consultation request has been sent for approval.</p>
-          <div className="mt-10 p-8 bg-blue-50 rounded-lg border-2 border-blue-200 text-left space-y-4 shadow-sm">
+          <div className="mt-10 p-8 bg-blue-50 rounded-lg border border-blue-200 text-left space-y-4">
             <h3 className="text-xl font-bold text-blue-800 border-b pb-2 mb-4">Appointment Details</h3>
             <div>
               <p className={labelStyles}>Patient Name</p>
@@ -230,7 +229,7 @@ export default function ScheduleConsultationForm() {
 
       
       {statusMessage && (
-        <div className={`fixed bottom-5 left-1/2 -translate-x-1/2 p-3 px-6 rounded-full text-sm font-semibold shadow-lg transition-opacity duration-300
+        <div className={`fixed bottom-5 left-1/2 -translate-x-1/2 p-3 px-6 rounded-full text-sm font-semibold transition-opacity duration-300
           ${statusMessage.type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'}`}>
           {statusMessage.message}
         </div>

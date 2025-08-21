@@ -28,7 +28,7 @@ const unslugify = (slug: string) => {
 export default function BlogListPage() {
   const params = useParams();
   const router = useRouter();
-  const tagSlug = params.tag as string;
+  const tagSlug = (params?.tag as string);
   const displayTagName = unslugify(tagSlug);
   
   

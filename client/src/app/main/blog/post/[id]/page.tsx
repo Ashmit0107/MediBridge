@@ -20,7 +20,7 @@ interface Post {
 
 export default function PostDetailPage() {
   const params = useParams();
-  const id = params.id as string;
+  const id = (params?.id as string);
   const router = useRouter();
   const { user } = useAuth();
 

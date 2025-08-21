@@ -2,12 +2,10 @@ import ScheduleConsultation from '@/components/ScheduleConsultationForm';
 
 export default function SchedulePage() {
   return (
-  <div className="w-screen h-screen p-8 bg-white">
-    <h1 className="text-3xl font-bold mb-6 text-blue-600">
-        Schedule a New Consultation
-    </h1>
-    <ScheduleConsultation />
-  </div>
-);
-
+    <div className="relative min-h-screen w-full flex flex-col items-center justify-start overflow-x-hidden">
+      {/* Full-page background gradient */}
+      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-blue-50 via-white to-blue-100 w-screen h-screen" aria-hidden="true" />
+      <ScheduleConsultation />
+    </div>
+  );
 }
