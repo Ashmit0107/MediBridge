@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { db } from '@/lib/firebaseconfig'; // Make sure this path is correct
+import { db } from '@/lib/firebaseconfig'; 
 import { collection, addDoc, serverTimestamp, getDoc, doc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
+import { createEventAndNotifyUsers } from '@/app/actions/eventActions'; 
 
 const eventTypes = [
   "Consultation",
@@ -15,7 +16,7 @@ const eventTypes = [
   "Wellness Programs",
 ];
 
-// Interface for the confirmation card data
+
 interface ConfirmationData {
   eventType: string;
   location: string;
@@ -36,7 +37,7 @@ export default function CreateEventForm() {
     detailsInformation: '',
   });
 
-  // State for the success/failure flow
+ 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [confirmationData, setConfirmationData] = useState<ConfirmationData | null>(null);
@@ -46,7 +47,7 @@ export default function CreateEventForm() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+ const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
       setStatusMessage({ type: 'error', message: "You must be logged in to create an event." });
@@ -55,36 +56,21 @@ export default function CreateEventForm() {
     setIsSubmitting(true);
     setStatusMessage(null);
 
-    try {
-      const userDocRef = doc(db, 'users', user.uid);
-      const userDoc = await getDoc(userDocRef);
-      if (!userDoc.exists() || userDoc.data().role !== 'ngo') {
-        setStatusMessage({ type: 'error', message: 'Only NGO accounts can create events.' });
-        setIsSubmitting(false);
-        return;
-      }
+    
+    const result = await createEventAndNotifyUsers(formData, user.uid, user.email);
 
-      await addDoc(collection(db, 'events'), {
-        creatorId: user.uid,
-        creatorEmail: user.email,
-        ...formData,
-        currentStatus: 'upcoming',
-        createdAt: serverTimestamp(),
-      });
-
-      // --- Success Flow ---
+    if (result.success) {
+      
       setConfirmationData(formData);
       setIsSubmitted(true);
-      setStatusMessage({ type: 'success', message: 'Event created successfully!' });
-
-    } catch (error) {
-      // --- Failure Flow ---
-      console.error("Error creating event: ", error);
-      setStatusMessage({ type: 'error', message: 'Failed to create event. Please try again.' });
-    } finally {
-      setIsSubmitting(false);
-      setTimeout(() => setStatusMessage(null), 4000); // Hide toast after 4 seconds
+      setStatusMessage({ type: 'success', message: result.message || 'Event created successfully!' });
+    } else {
+      
+      setStatusMessage({ type: 'error', message: result.message || 'Failed to create event. Please try again.' });
     }
+
+    setIsSubmitting(false);
+    setTimeout(() => setStatusMessage(null), 5000); 
   };
 
   const handleCreateAnother = () => {
@@ -99,7 +85,7 @@ export default function CreateEventForm() {
     });
   };
 
-  // Consistent styling constants
+  
   const inputStyles = "mt-1 block w-full px-4 py-2 bg-blue-50 border border-blue-200 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-gray-800";
   const labelStyles = "block text-sm font-bold text-blue-700";
 
@@ -110,7 +96,7 @@ export default function CreateEventForm() {
       </button>
 
       {isSubmitted && confirmationData ? (
-        // --- Confirmation Postcard ---
+        
         <div className="text-center">
             <h1 className="text-4xl font-extrabold text-blue-700">Event Created!</h1>
             <p className="mt-2 text-blue-500">Your event has been successfully created and is now listed.</p>

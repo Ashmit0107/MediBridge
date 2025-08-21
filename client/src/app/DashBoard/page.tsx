@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getAuth, signOut } from "firebase/auth";
-//import { doc, getDoc } from "firebase/firestore";
+
+
+
 import { db } from "../../lib/firebaseconfig";
 import { useAuth } from "../../context/AuthContext";
 import NavBar from "../../components/NavBar";
@@ -13,8 +15,12 @@ import DoctorDashboardHeader from "@/components/DoctorDashboardHeader";
 import DoctorDashboardContent from "@/components/DoctorDashboardContent";
 import NGODashboardHeader from "@/components/NGODashboardHeader";
 import NGODashboardContent from "@/components/NGODashboardContext";
+//import SocketHandler from "../pages/api/socket";
 
 import { doc, getDoc, collection, query, where, onSnapshot, DocumentData, Timestamp } from "firebase/firestore";
+
+
+
 
 
 
@@ -55,6 +61,8 @@ export default function Dashboard() {
   const [appointments, setAppointments] = useState<DocumentData[]>([]);
   const [appointmentsLoading, setAppointmentsLoading] = useState(true);
 
+
+
   useEffect(() => {
     
     if (activeView !== 'appointments' || !user || !userData?.role) {
@@ -90,15 +98,18 @@ export default function Dashboard() {
     router.push("/Login");
   };
 
-   const handleJoinNow = (roomCode: string) => {
-    if (roomCode) {
-      
-      router.push(`/meeting/${roomCode}`);
-    } else {
-      
-      alert("This appointment is still pending approval. A meeting room is not yet available.");
-    }
-  };
+
+// Need Implementation
+const handleJoinNow = (roomCode: any, router: any) => {
+  
+  const code = roomCode !== null && roomCode !== undefined ? String(roomCode).trim() : "";
+  if (code !== "") {
+    router.push(`/meeting/${code}`);
+  } else {
+    alert("This appointment's meeting room is not yet available. Please contact support.");
+  }
+};
+
 
   
   const renderContent = () => {
@@ -190,16 +201,16 @@ export default function Dashboard() {
                   <div key={app.id} className="p-4 bg-yellow-50 rounded-xl shadow-sm border border-yellow-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div className="space-y-1">
                       <p className="font-bold text-yellow-800">
-                        {/* Show patient or doctor name depending on role */}
+                        
                         {userData.role === 'doctor' ? `Patient: ${app.userName}` : `Doctor: ${app.doctorAllottedName}`}
                       </p>
                       <p className="text-sm text-gray-600">{formatDateTime(app.dateTime)}</p>
                     </div>
-                    {/* The "Join Now" button is present, but will be disabled as 'roomCode' is null for pending items */}
-                    <button 
-                      onClick={() => handleJoinNow(app.roomCode)}
+                   
+                    <button
+                      onClick={() => handleJoinNow(app.roomCode, router)}
                       disabled={!app.roomCode}
-                      className="w-full md:w-auto px-4 py-2 bg-gray-400 text-white font-semibold rounded-lg cursor-not-allowed shadow-md"
+                      className={`w-full md:w-auto px-4 py-2 text-white font-semibold rounded-lg shadow-md transition ${app.roomCode ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-gray-400 cursor-not-allowed'}`}
                     >
                       Join Now
                     </button>
@@ -345,7 +356,7 @@ export default function Dashboard() {
             <p>Loading your data...</p>
           )}
 
-          {/* Activity Log - Always show at bottom if it exists */}
+          
           {userData?.activity_log && activeView === 'dashboard' && (
             <div className="mt-8 p-6 bg-gray-50 rounded-xl shadow flex flex-col gap-2">
               <h2 className="text-xl font-semibold mb-4 text-gray-800">Recent Activity</h2>
