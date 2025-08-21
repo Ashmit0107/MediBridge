@@ -5,3 +5,4 @@ transformers
 matplotlib
 torch
 transformers[torch]
+datasets
