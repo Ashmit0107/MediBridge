@@ -122,18 +122,12 @@ const handleJoinNow = (roomCode: any, router: any) => {
 const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
 
 const handleCancelAppointment = async (appointment: any) => {
-  const now = new Date();
-  const appointmentDate = appointment.dateTime?.toDate ? appointment.dateTime.toDate() : new Date(appointment.dateTime);
-  if (appointmentDate.getTime() - now.getTime() >= SIX_HOURS_MS) {
-    // Delete appointment from Firestore
-    await import("firebase/firestore").then(({ doc, deleteDoc }) =>
-      deleteDoc(doc(db, "consultations", appointment.id))
-    );
-    setAppointments((prev) => prev.filter((a) => a.id !== appointment.id));
-    alert("Appointment cancelled successfully.");
-  } else {
-    alert("You can only cancel an appointment at least 6 hours before the scheduled time.");
-  }
+  // Always allow cancel if button is shown (logic handled in render)
+  await import("firebase/firestore").then(({ doc, deleteDoc }) =>
+    deleteDoc(doc(db, "consultations", appointment.id))
+  );
+  setAppointments((prev) => prev.filter((a) => a.id !== appointment.id));
+  alert("Appointment cancelled successfully.");
 };
   
   const renderContent = () => {
@@ -221,31 +215,56 @@ const handleCancelAppointment = async (appointment: any) => {
               <p>Loading your pending appointments...</p>
             ) : appointments.length > 0 ? (
               <div className="space-y-4">
-                {appointments.map(app => (
-                  <div key={app.id} className="p-4 bg-yellow-50 rounded-xl shadow-sm border border-yellow-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                    <div className="space-y-1">
-                      <p className="font-bold text-yellow-800">
-                        {userData.role === 'doctor' ? `Patient: ${app.userName}` : `Doctor: ${app.doctorAllottedName}`}
-                      </p>
-                      <p className="text-sm text-gray-600">{formatDateTime(app.dateTime)}</p>
+                {appointments.map(app => {
+                  const appointmentDate = app.dateTime?.toDate ? app.dateTime.toDate() : new Date(app.dateTime);
+                  const now = new Date();
+                  // 30 minutes buffer after appointment time
+                  const joinBufferEnd = new Date(appointmentDate.getTime() + 30 * 60 * 1000);
+                  const isJoinActive = now.getTime() < joinBufferEnd.getTime();
+                  // Cancel allowed only if more than 6 hours remain
+                  const canCancel = appointmentDate.getTime() - now.getTime() >= SIX_HOURS_MS;
+                  return (
+                    <div key={app.id} className="p-4 bg-yellow-50 rounded-xl shadow-sm border border-yellow-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                      <div className="space-y-1">
+                        <p className="font-bold text-yellow-800">
+                          {userData.role === 'doctor' ? `Patient: ${app.userName}` : `Doctor: ${app.doctorAllottedName}`}
+                        </p>
+                        <p className="text-sm text-gray-600">{formatDateTime(app.dateTime)}</p>
+                      </div>
+                      <div className="flex flex-row gap-2 items-center">
+                        {isJoinActive ? (
+                          <>
+                            <button
+                              onClick={() => handleJoinNow(app.roomCode, router)}
+                              disabled={!app.roomCode}
+                              className={`w-full md:w-auto px-4 py-2 text-white font-semibold rounded-lg shadow-md transition ${app.roomCode ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-gray-400 cursor-not-allowed'}`}
+                            >
+                              Join Now
+                            </button>
+                            {canCancel && (
+                              <button
+                                onClick={() => handleCancelAppointment(app)}
+                                className="w-full md:w-auto px-4 py-2 bg-red-500 text-white font-semibold rounded-lg shadow-md hover:bg-red-600 transition"
+                              >
+                                Cancel Appointment
+                              </button>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            <span className="px-4 py-2 font-bold text-red-600 rounded-lg shadow-md">Appointment Expired</span>
+                            <button
+                              onClick={() => {/* TODO: Implement view report logic */}}
+                              className="w-full md:w-auto px-4 py-2 bg-orange-500 text-white font-semibold rounded-lg shadow-md hover:bg-orange-600 transition ml-2"
+                            >
+                              View Report
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex flex-row gap-2">
-                      <button
-                        onClick={() => handleJoinNow(app.roomCode, router)}
-                        disabled={!app.roomCode}
-                        className={`w-full md:w-auto px-4 py-2 text-white font-semibold rounded-lg shadow-md transition ${app.roomCode ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-gray-400 cursor-not-allowed'}`}
-                      >
-                        Join Now
-                      </button>
-                      <button
-                        onClick={() => handleCancelAppointment(app)}
-                        className="w-full md:w-auto px-4 py-2 bg-red-500 text-white font-semibold rounded-lg shadow-md hover:bg-red-600 transition"
-                      >
-                        Cancel Appointment
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="p-6 bg-blue-50 rounded-xl shadow-sm text-center">
