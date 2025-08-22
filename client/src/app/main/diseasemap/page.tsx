@@ -27,8 +27,10 @@ export default function DiseaseMapPage() {
 
 
   return (
-    <div className="bg-white">
-    <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-8 bg-white">
+    <div className="min-h-screen w-full relative">
+      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-white via-blue-50 to-blue-100" aria-hidden="true" />
+
+    <div className="max-w-7xl mt-4 mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-8 bg-white bg-opacity-90 rounded-xl shadow-xl">
       <div>
         <button 
           onClick={() => router.back()} 

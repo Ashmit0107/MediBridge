@@ -12,7 +12,7 @@ export default function NavBar({ user, onProfileClick }: NavBarProps) {
             <nav className="max-w-8xl mx-auto px-6 py-4 flex items-center justify-between">
                 {/* Logo */}
                         <div className="flex items-center gap-2">
-                            <Link href="/" className="text-2xl font-extrabold tracking-tight text-blue-700 hover:text-blue-600 focus:outline-none">MediBridge</Link>
+                            <Link href={user ? "/Home" : "/"} className="text-2xl font-extrabold tracking-tight text-blue-700 hover:text-blue-600 focus:outline-none">MediBridge</Link>
                             <span className="ml-2 px-2 py-0.5 rounded bg-blue-100 text-xs text-blue-700 font-semibold">SDG-3</span>
                         </div>
                 {/* Profile or Auth Buttons */}

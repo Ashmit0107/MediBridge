@@ -282,9 +282,9 @@ export default function DoctorDashboardContent() {
           )}
         </div>
       </div>
-
-      {/* Floating Action Button for Chatbot */}
-      {/* <div className="fixed bottom-5 right-5">
+      
+      {/* Floating Action Button for Chatbot
+      { <div className="fixed bottom-5 right-5">
         <button
           className="w-16 h-16 bg-blue-600 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-blue-700 transition-transform hover:scale-110 z-50"
           title="Chat with our AI Assistant"
@@ -294,15 +294,15 @@ export default function DoctorDashboardContent() {
         </button>
       </div>
 
-      {isChatbotOpen && <ChatbotModal onClose={() => setIsChatbotOpen(false)} />}
-      
+      {isChatbotOpen && <ChatbotModal onClose={() => setIsChatbotOpen(false)} />} */}
+
       {selectedEvent && (
         <EventDetailsModal
           event={selectedEvent}
           onClose={() => setSelectedEvent(null)}
           formatTime={formatTime}
         />
-      )} */}
+      )} 
     </div>
   );
 }

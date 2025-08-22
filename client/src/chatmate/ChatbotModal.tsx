@@ -111,97 +111,101 @@ export default function ChatbotModal({ onClose }: ChatbotModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-40 z-50 flex justify-center items-end sm:items-center">
-      <div className="bg-white rounded-t-2xl sm:rounded-2xl shadow-xl w-full max-w-lg h-[80vh] flex flex-col">
-        
-        <div className="flex justify-between items-center p-4 border-b">
+    <div className="fixed inset-0 bg-gradient-to-br from-blue-100 via-white to-blue-200 bg-opacity-80 z-50 flex justify-center items-end sm:items-center">
+      <div className="bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl w-full max-w-lg h-[80vh] flex flex-col border-2 border-blue-200">
+        {/* Header */}
+        <div className="flex justify-between items-center p-5 bg-gradient-to-r from-blue-600 to-blue-400 rounded-t-3xl border-b-2 border-blue-200 shadow">
           <div className="flex items-center gap-3">
-            <button onClick={onClose} className="p-2 rounded-full hover:bg-gray-200 transition-colors" aria-label="Go back">
-              <FaArrowLeft className="text-gray-600"/>
+            <button onClick={onClose} className="p-2 rounded-full hover:bg-blue-500/30 transition-colors" aria-label="Go back">
+              <FaArrowLeft className="text-white"/>
             </button>
-            <FaStethoscope className="text-blue-600" size={24} />
-            <h2 className="text-xl font-bold text-gray-800">HealthBridge AI</h2>
+            <FaStethoscope className="text-white" size={26} />
+            <h2 className="text-2xl font-bold text-white tracking-wide drop-shadow">HealthBridge AI</h2>
           </div>
-          <button onClick={onClose} className="p-2 rounded-full hover:bg-gray-200 transition-colors" aria-label="Close chat">
-            <FaTimes className="text-gray-600"/>
+          <button onClick={onClose} className="p-2 rounded-full hover:bg-blue-500/30 transition-colors" aria-label="Close chat">
+            <FaTimes className="text-white"/>
           </button>
         </div>
-        
-        <div ref={chatContainerRef} className="flex-1 p-4 overflow-y-auto space-y-4">
+
+        {/* Chat Area */}
+        <div ref={chatContainerRef} className="flex-1 p-5 overflow-y-auto space-y-5 bg-blue-50/40">
           {history.length === 0 && (
-            <div className="text-center text-gray-500 mt-8">
-              <FaStethoscope className="mx-auto mb-2 text-gray-400" size={32} />
-              <p>Hi! I'm HealthBridge AI. How can I assist with your health questions today?</p>
+            <div className="text-center text-blue-500 mt-8">
+              <FaStethoscope className="mx-auto mb-2 text-blue-400" size={36} />
+              <p className="font-semibold">Hi! I'm HealthBridge AI. How can I assist with your health questions today?</p>
               <p className="text-sm mt-1">I provide information, not medical advice.</p>
             </div>
           )}
-          
+
           {history.map((msg, index) => (
             <div key={index} className={`flex items-end gap-2 group ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-              
               {msg.role === 'user' && (
                 <button 
                   onClick={() => handleEditMessage(index)}
-                  className="p-2 rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 transition-all invisible group-hover:visible"
+                  className="p-2 rounded-full text-blue-400 hover:bg-blue-100 hover:text-blue-600 transition-all invisible group-hover:visible"
                   aria-label="Edit message"
                   disabled={loading} 
                 >
-                  <FaPencilAlt size={14} />
+                  <FaPencilAlt size={15} />
                 </button>
               )}
 
-              <div className={`max-w-[80%] p-3 rounded-2xl ${
+              <div className={`max-w-[80%] p-4 rounded-2xl shadow-md ${
                 msg.role === 'user' 
-                ? 'bg-blue-600 text-white rounded-br-none' 
-                : 'bg-gray-200 text-gray-800 rounded-bl-none'
+                ? 'bg-gradient-to-br from-blue-500 to-blue-700 text-white rounded-br-none' 
+                : 'bg-white text-blue-900 border border-blue-100 rounded-bl-none'
               }`}>
-                <div className="whitespace-pre-wrap">{msg.content}</div>
+                {msg.role === 'model' ? (
+                  <div className="whitespace-pre-wrap" dangerouslySetInnerHTML={{ __html: msg.content }} />
+                ) : (
+                  <div className="whitespace-pre-wrap">{msg.content}</div>
+                )}
               </div>
 
-              
               {msg.role === 'model' && (
                   <button
                     onClick={() => handleRegenerate(index)}
-                    className="p-2 rounded-full text-gray-400 hover:bg-gray-200 hover:text-gray-600 transition-all invisible group-hover:visible"
+                    className="p-2 rounded-full text-blue-400 hover:bg-blue-100 hover:text-blue-600 transition-all invisible group-hover:visible"
                     aria-label="Regenerate response"
                     disabled={loading} 
                   >
-                    <FaSyncAlt size={14} />
+                    <FaSyncAlt size={15} />
                   </button>
               )}
             </div>
           ))}
-          
+
           {loading && history.length > 0 && history[history.length - 1].role === 'user' && (
             <div className="flex justify-start">
-              <div className="max-w-[80%] p-3 rounded-2xl bg-gray-200 text-gray-800 rounded-bl-none">
-                <FaSpinner className="animate-spin" />
+              <div className="max-w-[80%] p-4 rounded-2xl bg-white text-blue-900 border border-blue-100 rounded-bl-none shadow-md">
+                <FaSpinner className="animate-spin text-blue-400" />
               </div>
             </div>
           )}
-          
+
           {error && (
             <div className="text-center">
-              <p className="text-red-500 text-sm bg-red-50 p-2 rounded">{error}</p>
+              <p className="text-red-500 text-sm bg-red-50 p-2 rounded shadow">{error}</p>
             </div>
           )}
         </div>
-        
-        <div className="p-4 border-t">
-          <div className="flex items-center space-x-2">
+
+        {/* Input Area */}
+        <div className="p-5 border-t-2 border-blue-200 bg-white rounded-b-3xl">
+          <div className="flex items-center space-x-3">
             <input
               ref={inputRef} 
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about symptoms, nutrition, wellness..."
-              className="flex-1 px-4 py-2 border rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-black"
+              className="flex-1 px-5 py-3 border-2 border-blue-200 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-blue-900 bg-blue-50/60 shadow"
               onKeyPress={handleKeyPress}
               disabled={loading}
             />
             <button
               onClick={handleSendMessage}
-              className="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center hover:bg-blue-700 disabled:bg-blue-300 transition-colors"
+              className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-700 text-white rounded-full flex items-center justify-center hover:from-blue-600 hover:to-blue-800 disabled:bg-blue-300 transition-colors shadow"
               disabled={loading || !input.trim()}
               aria-label="Send message"
             >

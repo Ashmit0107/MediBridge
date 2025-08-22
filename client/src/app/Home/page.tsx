@@ -231,7 +231,8 @@ export default function HomePage() {
   return (
     <div className="relative min-h-screen flex flex-col">
       {/* Full-page background gradient */}
-      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-white via-blue-50 to-blue-100" aria-hidden="true" />
+      {/* Background gradient : Use this for full-page background */}
+      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-white via-blue-50 to-blue-100" aria-hidden="true" /> 
 
       {/* Navbar */}
       <NavBar user={user ? { name: userData?.name || user.email?.split("@")[0], email: user.email } : undefined} onProfileClick={handleProfileClick} />

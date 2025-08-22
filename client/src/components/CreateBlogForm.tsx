@@ -18,7 +18,7 @@ const postTags = [
     'Exercise',
     'Reproductive Health',
     'Hygiene',
-    'Mental Well-being'
+    'Mental Well Being'
 ];
 
 interface FormData {
@@ -110,14 +110,17 @@ export default function CreateBlogForm() {
     }
 
     return (
-        <div className="max-w-3xl mx-auto p-4 sm:p-8">
+        
+        <div className="max-w-3xl mx-auto p-4 sm:p-8 ">
+            
             <button
                 onClick={() => isSubmitted ? handleCreateAnother() : router.push('/DashBoard')}
                 className="text-sm font-semibold text-blue-600 hover:text-blue-800 mb-6 flex items-center"
             >
                 &larr; {isSubmitted ? 'Back to Form' : 'Back to Dashboard'}
             </button>
-            
+            <div className="fixed inset-0 -z-10 bg-gradient-to-br from-white via-blue-50 to-blue-100" aria-hidden="true" /> 
+            <div className="max-w-7xl mt-4 mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-8 bg-opacity-90 rounded-xl shadow-xl">
 
             {isSubmitted && confirmationData ? (
                 <div className="text-center">
@@ -239,6 +242,7 @@ export default function CreateBlogForm() {
                     {statusMessage.message}
                 </div>
             )}
+        </div>
         </div>
     );
 }

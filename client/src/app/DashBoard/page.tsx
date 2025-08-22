@@ -9,6 +9,8 @@ import { getAuth, signOut } from "firebase/auth";
 import { db } from "../../lib/firebaseconfig";
 import { useAuth } from "../../context/AuthContext";
 import NavBar from "../../components/NavBar";
+import Dock, { DockItemData } from "@/react_bits/Dock";
+import { VscHome, VscAccount, VscArchive, VscSettingsGear, VscSignOut, VscNotebook } from "react-icons/vsc";
 import UserDashboardHeader from '@/components/UserDashboardHeader';
 import UserDashboardContent from '@/components/UserDashboardContent';
 import DoctorDashboardHeader from "@/components/DoctorDashboardHeader";
@@ -98,6 +100,13 @@ export default function Dashboard() {
     router.push("/Login");
   };
 
+  const handleEditProfile = () => {
+    router.push("/EditProfile");
+  };
+
+  const handleDeleteProfile = () => {
+    router.push("/DeleteProfile");
+  };
 
 // Need Implementation
 const handleJoinNow = (roomCode: any, router: any) => {
@@ -228,8 +237,21 @@ const handleJoinNow = (roomCode: any, router: any) => {
         return (
           <div>
             <h1 className="text-3xl font-extrabold mb-6 text-blue-900 drop-shadow">Settings</h1>
-            <div className="p-6 bg-blue-50 rounded-xl shadow">
-              <p className="text-gray-600">Settings panel coming soon...</p>
+            <div className="p-6 bg-blue-50 rounded-xl shadow flex flex-col gap-4">
+              <button
+                className="px-6 py-2 rounded-full bg-gradient-to-r from-blue-600 to-blue-800 text-white font-semibold shadow hover:from-blue-700 hover:to-blue-900 transition w-fit"
+                onClick={handleEditProfile}
+              >
+                Edit Profile
+              </button>
+            </div>
+            <div className="p-6 bg-blue-50 rounded-xl shadow flex flex-col gap-4 mt-4">
+              <button
+                className="px-6 py-2 rounded-full bg-gradient-to-r from-red-600 to-red-800 text-white font-semibold shadow hover:from-red-700 hover:to-red-900 transition w-fit"
+                onClick={handleDeleteProfile} 
+              >
+                Delete Account
+              </button>
             </div>
           </div>
         );
@@ -285,78 +307,56 @@ const handleJoinNow = (roomCode: any, router: any) => {
     }
   };
 
+  // Dock items for navigation
+  const dockItems: DockItemData[] = [
+    {
+      icon: <VscHome size={24} />, label: 'Dashboard', onClick: () => setActiveView('dashboard'),
+      className: activeView === 'dashboard' ? 'ring-2 ring-blue-400 text-black' : ''
+    },
+    {
+      icon: <VscAccount size={24} />, label: 'Profile', onClick: () => setActiveView('profile'),
+      className: activeView === 'profile' ? 'ring-2 ring-blue-400 text-black' : ''
+    },
+    ...((userData?.role === 'patient' || userData?.role === 'doctor') ? [{
+      icon: <VscNotebook size={24} />, label: userData?.role === 'doctor' ? 'Clinic Options' : 'Health Records', onClick: () => setActiveView('health-records'),
+      className: activeView === 'health-records' ? 'ring-2 ring-blue-400 text-black' : ''
+    }] : []),
+    ...(userData?.role === 'ngo' ? [{
+      icon: <VscArchive size={24} />, label: 'NGO Details', onClick: () => setActiveView('ngo-details'),
+      className: activeView === 'ngo-details' ? 'ring-2 ring-green-400 text-black' : ''
+    }] : []),
+    {
+      icon: <VscArchive size={24} />, label: 'Appointments', onClick: () => setActiveView('appointments'),
+      className: activeView === 'appointments' ? 'ring-2 ring-blue-400 text-black' : ''
+    },
+    {
+      icon: <VscSettingsGear size={24} />, label: 'Settings', onClick: () => setActiveView('settings'),
+      className: activeView === 'settings' ? 'ring-2 ring-blue-400 text-black' : ''
+    },
+    {
+      icon: <VscSignOut size={24} />, label: 'Logout', onClick: handleLogout, className: 'ring-2 ring-red-400'
+    },
+  ];
+
   return (
     <div className="relative min-h-screen flex flex-col bg-gradient-to-br from-white via-blue-50 to-blue-100">
+      {/* Full-page background gradient */}
+      <div className="fixed inset-0 -z-10 bg-gradient-to-br from-white via-blue-50 to-blue-100" aria-hidden="true" /> 
       <NavBar user={{ name: userData?.name, email: user?.email }} />
-      <div className="flex-1 flex flex-col md:flex-row max-w-7xl mx-auto w-full px-4 py-10 gap-8">
-        {/* Sidebar */}
-        <aside className="w-full md:w-64 bg-white/80 border border-blue-100 rounded-2xl shadow-lg p-6 mb-8 md:mb-0 md:mr-8">
-          <h2 className="text-2xl font-bold mb-8 text-blue-700">HealthHub</h2>
-          <nav className="space-y-4">
-            <button
-              onClick={() => setActiveView('dashboard')}
-              className={`block w-full text-left p-2 rounded font-semibold text-blue-700 hover:bg-blue-100 ${activeView === 'dashboard' ? 'bg-blue-100' : ''}`}
-            >
-              Dashboard
-            </button>
-            
-            <button 
-              onClick={() => setActiveView('profile')}
-              className={`block w-full text-left p-2 rounded font-semibold text-blue-700 hover:bg-blue-100 ${activeView === 'profile' ? 'bg-blue-100' : ''}`}
-            >
-              Profile
-            </button>
-            
-            {(userData?.role === 'patient' || userData?.role === 'doctor') && (
-              <button
-                onClick={() => setActiveView('health-records')}
-                className={`block w-full text-left p-2 rounded font-semibold text-blue-700 hover:bg-blue-100 ${activeView === 'health-records' ? 'bg-blue-100' : ''}`}
-              >
-                {userData.role === 'doctor' ? 'Clinic Options' : 'Health Records'}
-              </button>
-            )}
-
-            {userData?.role === 'ngo' && (
-              <button
-                onClick={() => setActiveView('ngo-details')}
-                className={`block w-full text-left p-2 rounded font-semibold text-green-700 hover:bg-green-100 ${activeView === 'ngo-details' ? 'bg-green-100' : ''}`}
-              >
-                NGO Details
-              </button>
-            )}
-            
-            <button 
-              onClick={() => setActiveView('appointments')}
-              className={`block w-full text-left p-2 rounded font-semibold text-blue-700 hover:bg-blue-100 ${activeView === 'appointments' ? 'bg-blue-100' : ''}`}
-            >
-              Appointments
-            </button>
-            
-            <button 
-              onClick={() => setActiveView('settings')}
-              className={`block w-full text-left p-2 rounded font-semibold text-blue-700 hover:bg-blue-100 ${activeView === 'settings' ? 'bg-blue-100' : ''}`}
-            >
-              Settings
-            </button>
-            
-            <button
-              onClick={handleLogout}
-              className="block w-full text-left p-2 rounded bg-red-500 text-white hover:bg-red-600 font-semibold mt-4"
-            >
-              Logout
-            </button>
-          </nav>
-        </aside>
-
+      <div className="flex-1 flex flex-col max-w-7xl mx-auto w-full px-4 py-10 gap-8">
+        {/* Dock at the bottom center */}
+        <div className="fixed bottom-0 left-0 w-full flex justify-center z-50 pointer-events-none">
+          <div className="pointer-events-auto">
+            <Dock items={dockItems} />
+          </div>
+        </div>
         {/* Main Content */}
-        <main className="flex-1 p-6 bg-white/80 border border-blue-100 rounded-2xl shadow-xl">
+        <main className="flex-1 p-6 bg-white/80 border border-blue-100 rounded-2xl shadow-xl mt-4 mb-24">
           {userData ? (
             renderContent()
           ) : (
             <p>Loading your data...</p>
           )}
-
-          
           {userData?.activity_log && activeView === 'dashboard' && (
             <div className="mt-8 p-6 bg-gray-50 rounded-xl shadow flex flex-col gap-2">
               <h2 className="text-xl font-semibold mb-4 text-gray-800">Recent Activity</h2>
