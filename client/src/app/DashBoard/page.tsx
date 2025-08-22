@@ -119,7 +119,22 @@ const handleJoinNow = (roomCode: any, router: any) => {
   }
 };
 
+const SIX_HOURS_MS = 6 * 60 * 60 * 1000;
 
+const handleCancelAppointment = async (appointment: any) => {
+  const now = new Date();
+  const appointmentDate = appointment.dateTime?.toDate ? appointment.dateTime.toDate() : new Date(appointment.dateTime);
+  if (appointmentDate.getTime() - now.getTime() >= SIX_HOURS_MS) {
+    // Delete appointment from Firestore
+    await import("firebase/firestore").then(({ doc, deleteDoc }) =>
+      deleteDoc(doc(db, "consultations", appointment.id))
+    );
+    setAppointments((prev) => prev.filter((a) => a.id !== appointment.id));
+    alert("Appointment cancelled successfully.");
+  } else {
+    alert("You can only cancel an appointment at least 6 hours before the scheduled time.");
+  }
+};
   
   const renderContent = () => {
     switch (activeView) {
@@ -210,19 +225,25 @@ const handleJoinNow = (roomCode: any, router: any) => {
                   <div key={app.id} className="p-4 bg-yellow-50 rounded-xl shadow-sm border border-yellow-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                     <div className="space-y-1">
                       <p className="font-bold text-yellow-800">
-                        
                         {userData.role === 'doctor' ? `Patient: ${app.userName}` : `Doctor: ${app.doctorAllottedName}`}
                       </p>
                       <p className="text-sm text-gray-600">{formatDateTime(app.dateTime)}</p>
                     </div>
-                   
-                    <button
-                      onClick={() => handleJoinNow(app.roomCode, router)}
-                      disabled={!app.roomCode}
-                      className={`w-full md:w-auto px-4 py-2 text-white font-semibold rounded-lg shadow-md transition ${app.roomCode ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-gray-400 cursor-not-allowed'}`}
-                    >
-                      Join Now
-                    </button>
+                    <div className="flex flex-row gap-2">
+                      <button
+                        onClick={() => handleJoinNow(app.roomCode, router)}
+                        disabled={!app.roomCode}
+                        className={`w-full md:w-auto px-4 py-2 text-white font-semibold rounded-lg shadow-md transition ${app.roomCode ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-gray-400 cursor-not-allowed'}`}
+                      >
+                        Join Now
+                      </button>
+                      <button
+                        onClick={() => handleCancelAppointment(app)}
+                        className="w-full md:w-auto px-4 py-2 bg-red-500 text-white font-semibold rounded-lg shadow-md hover:bg-red-600 transition"
+                      >
+                        Cancel Appointment
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
